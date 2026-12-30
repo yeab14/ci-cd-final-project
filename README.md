@@ -1,38 +1,41 @@
-# CI/CD Tools and Practices Final Project Template
+# CI/CD Tools and Practices Final Project
 
-This repository contains the template to be used for the Final Project for the Coursera course **CI/CD Tools and Practices**.
+**Project name:** `ci-cd-final-project`
 
-## Usage
+A CI/CD pipeline for the Hit Counter Service, a small Flask REST API. This is the final project for the IBM Coursera course **Continuous Integration and Continuous Delivery (CI/CD)**, built from the Skills Network template.
 
-This repository is to be used as a template to create your own repository in your own GitHub account. No need to Fork it as it has been set up as a Template. This will avoid confusion when making Pull Requests in the future.
+## What it does
 
-From the GitHub **Code** page, press the green **Use this template** button to create your own repository from this template.
+| Stage | Tool | File |
+|---|---|---|
+| Continuous integration | GitHub Actions: flake8 lint, nose unit tests | [`.github/workflows/workflow.yml`](.github/workflows/workflow.yml) |
+| Pipeline tasks | Tekton: `cleanup` and `nose` | [`.tekton/tasks.yml`](.tekton/tasks.yml) |
+| Continuous delivery | OpenShift Pipelines: cleanup, clone, lint, test, build, deploy | [`.tekton/pipeline.yml`](.tekton/pipeline.yml) |
+| Shared storage | PersistentVolumeClaim | [`.tekton/pvc.yml`](.tekton/pvc.yml) |
 
-Name your repo: `ci-cd-final-project`.
+## Run locally
 
-## Setup
-
-After entering the lab environment you will need to run the `setup.sh` script in the `./bin` folder to install the prerequisite software.
-
-```bash
-bash bin/setup.sh
-```
-
-Then you must exit the shell and start a new one for the Python virtual environment to be activated.
+Requires Python 3.9.
 
 ```bash
-exit
+pip install -r requirements.txt
+flake8 service tests --max-complexity=10 --max-line-length=127
+nosetests -v --with-spec --spec-color
+gunicorn service:app --bind 0.0.0.0:8000
 ```
 
-## Tasks
+## API
 
+| Method | Path | Description |
+|---|---|---|
+| GET | `/health` | Health check |
+| GET | `/` | Service information |
+| GET | `/counters` | List counters |
+| POST | `/counters/<name>` | Create a counter |
+| GET | `/counters/<name>` | Read a counter |
+| PUT | `/counters/<name>` | Increment a counter |
+| DELETE | `/counters/<name>` | Delete a counter |
 
 ## License
 
-Licensed under the Apache License. See [LICENSE](/LICENSE)
-
-## Author
-
-Skills Network
-
-## <h3 align="center"> © IBM Corporation 2023. All rights reserved. <h3/>
+Licensed under the Apache License. See [LICENSE](LICENSE).
