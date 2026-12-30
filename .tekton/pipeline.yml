@@ -1,7 +1,6 @@
 ---
 # cleanup -> git-clone -> flake8 -> nose -> buildah -> deploy
-# git-clone, buildah and openshift-client come from the openshift-pipelines
-# namespace (OpenShift Pipelines 1.17+, where ClusterTasks no longer exist).
+# git-clone, buildah and openshift-client are ClusterTasks provided by the cluster.
 apiVersion: tekton.dev/v1beta1
 kind: Pipeline
 metadata:
@@ -29,15 +28,12 @@ spec:
     - name: git-clone
       runAfter: [cleanup]
       taskRef:
-        resolver: cluster
-        params:
-          - {name: kind, value: task}
-          - {name: name, value: git-clone}
-          - {name: namespace, value: openshift-pipelines}
+        name: git-clone
+        kind: ClusterTask
       params:
-        - name: URL
+        - name: url
           value: $(params.repo-url)
-        - name: REVISION
+        - name: revision
           value: $(params.branch)
       workspaces:
         - name: output
@@ -75,11 +71,8 @@ spec:
     - name: buildah
       runAfter: [nose]
       taskRef:
-        resolver: cluster
-        params:
-          - {name: kind, value: task}
-          - {name: name, value: buildah}
-          - {name: namespace, value: openshift-pipelines}
+        name: buildah
+        kind: ClusterTask
       params:
         - name: IMAGE
           value: image-registry.openshift-image-registry.svc:5000/$(context.pipelineRun.namespace)/$(params.app-name):latest
@@ -90,11 +83,8 @@ spec:
     - name: deploy
       runAfter: [buildah]
       taskRef:
-        resolver: cluster
-        params:
-          - {name: kind, value: task}
-          - {name: name, value: openshift-client}
-          - {name: namespace, value: openshift-pipelines}
+        name: openshift-client
+        kind: ClusterTask
       params:
         - name: SCRIPT
           value: |
